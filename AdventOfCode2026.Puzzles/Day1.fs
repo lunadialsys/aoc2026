@@ -29,5 +29,3 @@ type Day1() =
                           | _ -> raise (Exception())
             let (fst,_), (snd,_), (thd,_) = results[0], results[1], results[2]
             printfn $"{fst * snd * thd}"
-
-            ()
