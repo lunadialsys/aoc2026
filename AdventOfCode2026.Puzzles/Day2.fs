@@ -4,16 +4,17 @@ open System
 open System.Collections.Generic
 open System.Text
 
-type Waypoint =
-    | Red
-    | Orange
-    | Yellow
-    | Green
-    | Blue
-    | Violet
+[<Puzzle>]
+module Day2 =
+    type private Waypoint =
+        | Red
+        | Orange
+        | Yellow
+        | Green
+        | Blue
+        | Violet
 
-type Day2() =
-    let charToWaypoint x =
+    let private charToWaypoint x =
         match x with
         | 'r' -> Red
         | 'o' -> Orange
@@ -23,7 +24,7 @@ type Day2() =
         | 'v' -> Violet
         | _ -> raise (Exception())
 
-    let waypointToChar x =
+    let private waypointToChar x =
         match x with
         | Red -> 'r'
         | Orange -> 'o'
@@ -32,7 +33,7 @@ type Day2() =
         | Blue -> 'b'
         | Violet -> 'v'
 
-    member this.PartOne(inp: string) =
+    let partOne (inp: string) =
         // set up a sequence consisting of our input
         let inputSeq =
             inp.Trim().ToCharArray()
@@ -72,7 +73,7 @@ type Day2() =
 
         printfn $"{totalDistance}"
 
-    member this.PartTwo(inp: string) =
+    let partTwo (inp: string) =
         let inp = inp.Trim().ToCharArray()
 
         // evaluate the colour distance from one arbitrary colour to another
@@ -109,7 +110,15 @@ type Day2() =
         let outputTape = StringBuilder()
 
         // all of the colours in order
-        let allColours = seq { Red; Orange; Yellow; Green; Blue; Violet }
+        let allColours =
+            seq {
+                Red
+                Orange
+                Yellow
+                Green
+                Blue
+                Violet
+            }
 
         let rec findMaxDistance distanceAcc =
             // partially apply colourDistance from our current colour position
@@ -139,9 +148,8 @@ type Day2() =
         printfn $"evaluated tape is: {outputTape.ToString()}"
         printfn $"max distance is: {maxDistance}"
 
-    interface IPuzzle with
-        member this.Solve(inp, part) =
-            match part with
-            | 1 -> this.PartOne inp
-            | 2 -> this.PartTwo inp
-            | _ -> raise (Exception())
+    let solve inp part =
+        match part with
+        | 1 -> partOne inp
+        | 2 -> partTwo inp
+        | _ -> raise (Exception())

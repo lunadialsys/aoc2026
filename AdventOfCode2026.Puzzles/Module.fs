@@ -1,9 +1,10 @@
 ﻿namespace AdventOfCode2026
 
-type IPuzzle = interface
-    abstract member Solve: string * int -> unit
-    end
+open System
 
-module Puzzles =
-    type internal Marker = interface end
-    let T = typeof<Marker>.DeclaringType
+[<AttributeUsage(AttributeTargets.Class)>]
+[<AllowNullLiteral>]
+type public PuzzleAttribute() =
+    inherit Attribute()
+
+type public Marker = class end

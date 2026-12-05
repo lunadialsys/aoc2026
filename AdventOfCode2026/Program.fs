@@ -13,26 +13,31 @@ let main args =
         | None ->
             printfn "Must provide puzzle number as input."
             exit 0
-            
+
     let part =
         match Array.tryItem 1 args with
         | Some x -> Int32.Parse x
         | None -> 1
 
-    let puz =
+    // mildly horrible
+    let method =
         match
-            (Assembly.GetAssembly Puzzles.T).GetTypes()
-            |> Array.tryFind (fun e -> e.IsClass && e.Name = $"Day{puzzleNo}")
+            (Assembly.GetAssembly typedefof<Marker>).GetTypes()
+            |> Array.tryFind (fun e ->
+                e.IsClass
+                && e.GetCustomAttribute<PuzzleAttribute>() <> null
+                && e.Name = $"Day{puzzleNo}")
         with
-        | Some x -> Activator.CreateInstance x :?> IPuzzle
+        | Some x -> x.GetMethod("solve", BindingFlags.Public ||| BindingFlags.Static)
         | None ->
             printfn "Could not find puzzle... sad!"
             exit 0
 
     let srcPath = @"C:\src\AdventOfCode2026"
-    
-    let input = Path.Combine(srcPath, "input", $"day{puzzleNo}", "input1")
-                |> File.ReadAllText
-    puz.Solve(input, part)
-    
+
+    let input =
+        Path.Combine(srcPath, "input", $"day{puzzleNo}", "input1") |> File.ReadAllText
+
+    method.Invoke(null, [| input; part |]) |> ignore
+
     0
