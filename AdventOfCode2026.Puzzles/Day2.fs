@@ -1,155 +1,154 @@
-﻿namespace AdventOfCode2026
+﻿[<AdventOfCode2026.Puzzle>]
+module AdventOfCode2026.Puzzles.Day2
 
 open System
 open System.Collections.Generic
 open System.Text
 
-[<Puzzle>]
-module Day2 =
-    type private Waypoint =
-        | Red
-        | Orange
-        | Yellow
-        | Green
-        | Blue
-        | Violet
+type private Waypoint =
+    | Red
+    | Orange
+    | Yellow
+    | Green
+    | Blue
+    | Violet
 
-    let private charToWaypoint x =
-        match x with
-        | 'r' -> Red
-        | 'o' -> Orange
-        | 'y' -> Yellow
-        | 'g' -> Green
-        | 'b' -> Blue
-        | 'v' -> Violet
-        | _ -> raise (Exception())
+let private charToWaypoint x =
+    match x with
+    | 'r' -> Red
+    | 'o' -> Orange
+    | 'y' -> Yellow
+    | 'g' -> Green
+    | 'b' -> Blue
+    | 'v' -> Violet
+    | _ -> raise (Exception())
 
-    let private waypointToChar x =
-        match x with
-        | Red -> 'r'
-        | Orange -> 'o'
-        | Yellow -> 'y'
-        | Green -> 'g'
-        | Blue -> 'b'
-        | Violet -> 'v'
+let private waypointToChar x =
+    match x with
+    | Red -> 'r'
+    | Orange -> 'o'
+    | Yellow -> 'y'
+    | Green -> 'g'
+    | Blue -> 'b'
+    | Violet -> 'v'
 
-    let partOne (inp: string) =
-        // set up a sequence consisting of our input
-        let inputSeq =
-            inp.Trim().ToCharArray()
-            |> Array.toList
-            |> Seq.unfold (function
-                | 'r' :: tl -> Some(Red, tl)
-                | 'o' :: tl -> Some(Orange, tl)
-                | 'y' :: tl -> Some(Yellow, tl)
-                | 'g' :: tl -> Some(Green, tl)
-                | 'b' :: tl -> Some(Blue, tl)
-                | 'v' :: tl -> Some(Violet, tl)
-                | _ -> None)
+let partOne (inp: string) =
+    // set up a sequence consisting of our input
+    let inputSeq =
+        inp.Trim().ToCharArray()
+        |> Array.toList
+        |> Seq.unfold (function
+            | 'r' :: tl -> Some(Red, tl)
+            | 'o' :: tl -> Some(Orange, tl)
+            | 'y' :: tl -> Some(Yellow, tl)
+            | 'g' :: tl -> Some(Green, tl)
+            | 'b' :: tl -> Some(Blue, tl)
+            | 'v' :: tl -> Some(Violet, tl)
+            | _ -> None)
 
-        // create a looping sequence of [r,o,y,g,b,v]
-        // this will be our tape that our robot will move through
-        let tapeSequence =
-            Seq.initInfinite (fun idx ->
-                let s = [ Red; Orange; Yellow; Green; Blue; Violet ]
-                List.item (idx % s.Length) s)
+    // create a looping sequence of [r,o,y,g,b,v]
+    // this will be our tape that our robot will move through
+    let tapeSequence =
+        Seq.initInfinite (fun idx ->
+            let s = [ Red; Orange; Yellow; Green; Blue; Violet ]
+            List.item (idx % s.Length) s)
 
-        // this IEnumerator's position is our robot's current position
-        let tapeEnum = tapeSequence.GetEnumerator()
+    // this IEnumerator's position is our robot's current position
+    let tapeEnum = tapeSequence.GetEnumerator()
 
-        // advance the tape once, so we are starting on red:
-        tapeEnum.MoveNext() |> ignore
+    // advance the tape once, so we are starting on red:
+    tapeEnum.MoveNext() |> ignore
 
-        let distanceToNextColour (dst: Waypoint) =
-            let rec step n =
-                tapeEnum.MoveNext() |> ignore
-                if tapeEnum.Current = dst then n else step (n + 1)
+    let distanceToNextColour (dst: Waypoint) =
+        let rec step n =
+            tapeEnum.MoveNext() |> ignore
+            if tapeEnum.Current = dst then n else step (n + 1)
 
-            step 1
+        step 1
 
-        // aggregate all of the distance travelled during the sequence of input:
-        let totalDistance =
-            inputSeq |> Seq.fold (fun acc x -> acc + (distanceToNextColour x)) 0
+    // aggregate all of the distance travelled during the sequence of input:
+    let totalDistance =
+        inputSeq |> Seq.fold (fun acc x -> acc + (distanceToNextColour x)) 0
 
-        printfn $"{totalDistance}"
+    printfn $"{totalDistance}"
 
-    let partTwo (inp: string) =
-        let inp = inp.Trim().ToCharArray()
+let partTwo (inp: string) =
+    let inp = inp.Trim().ToCharArray()
 
-        // evaluate the colour distance from one arbitrary colour to another
-        // the infinite tape is imaginary this time!
-        let colourDistance src dst =
-            let seqOffset =
-                match src with
-                | Red -> 0
-                | Orange -> 1
-                | Yellow -> 2
-                | Green -> 3
-                | Blue -> 4
-                | Violet -> 5
+    // evaluate the colour distance from one arbitrary colour to another
+    // the infinite tape is imaginary this time!
+    let colourDistance src dst =
+        let seqOffset =
+            match src with
+            | Red -> 0
+            | Orange -> 1
+            | Yellow -> 2
+            | Green -> 3
+            | Blue -> 4
+            | Violet -> 5
 
-            let rec step n =
-                let s = [ Red; Orange; Yellow; Green; Blue; Violet ]
-                let item = List.item ((seqOffset + n) % s.Length) s
-                if item = dst then n else step (n + 1)
+        let rec step n =
+            let s = [ Red; Orange; Yellow; Green; Blue; Violet ]
+            let item = List.item ((seqOffset + n) % s.Length) s
+            if item = dst then n else step (n + 1)
 
-            step 1
+        step 1
 
-        let inputBuckets = Dictionary<Waypoint, int>()
+    let inputBuckets = Dictionary<Waypoint, int>()
 
-        let getBucketCountFor colour =
-            match inputBuckets.TryGetValue(colour) with
-            | true, i -> i
-            | false, _ -> 0
+    let getBucketCountFor colour =
+        match inputBuckets.TryGetValue(colour) with
+        | true, i -> i
+        | false, _ -> 0
 
-        // populate the input buckets with every colour in the input data
-        for i in inp |> Array.map charToWaypoint do
-            inputBuckets[i] <- (getBucketCountFor i) + 1
+    // populate the input buckets with every colour in the input data
+    for i in inp |> Array.map charToWaypoint do
+        inputBuckets[i] <- (getBucketCountFor i) + 1
 
-        let mutable nowPosition = Red
-        let outputTape = StringBuilder()
+    let mutable nowPosition = Red
+    let outputTape = StringBuilder()
 
-        // all of the colours in order
-        let allColours =
-            seq {
-                Red
-                Orange
-                Yellow
-                Green
-                Blue
-                Violet
-            }
+    // all of the colours in order
+    let allColours =
+        seq {
+            Red
+            Orange
+            Yellow
+            Green
+            Blue
+            Violet
+        }
 
-        let rec findMaxDistance distanceAcc =
-            // partially apply colourDistance from our current colour position
-            let toDistance = colourDistance nowPosition
-            // for all the colours, find the ones we still have available,
-            // then calculate all distances and sort by longest
-            let longest =
-                allColours
-                |> Seq.filter (fun x -> (getBucketCountFor x) > 0)
-                |> Seq.map (fun x -> (x, toDistance x))
-                |> Seq.sortByDescending snd
-                |> Seq.tryHead
+    let rec findMaxDistance distanceAcc =
+        // partially apply colourDistance from our current colour position
+        let toDistance = colourDistance nowPosition
+        // for all the colours, find the ones we still have available,
+        // then calculate all distances and sort by longest
+        let longest =
+            allColours
+            |> Seq.filter (fun x -> (getBucketCountFor x) > 0)
+            |> Seq.map (fun x -> (x, toDistance x))
+            |> Seq.sortByDescending snd
+            |> Seq.tryHead
 
-            match longest with
-            | None -> distanceAcc // we're done
-            | Some(longColour, colDistance) ->
-                // our new position is the colour we found
-                nowPosition <- longColour
-                // consume the colour
-                inputBuckets[longColour] <- inputBuckets[longColour] - 1
-                // add the output to the tape
-                outputTape.Append(waypointToChar longColour) |> ignore
-                // ...and we go again!
-                findMaxDistance (distanceAcc + colDistance)
+        match longest with
+        | None -> distanceAcc // we're done
+        | Some(longColour, colDistance) ->
+            // our new position is the colour we found
+            nowPosition <- longColour
+            // consume the colour
+            inputBuckets[longColour] <- inputBuckets[longColour] - 1
+            // add the output to the tape
+            outputTape.Append(waypointToChar longColour) |> ignore
+            // ...and we go again!
+            findMaxDistance (distanceAcc + colDistance)
 
-        let maxDistance = findMaxDistance 0
-        printfn $"evaluated tape is: {outputTape.ToString()}"
-        printfn $"max distance is: {maxDistance}"
+    let maxDistance = findMaxDistance 0
+    printfn $"evaluated tape is: {outputTape.ToString()}"
+    printfn $"max distance is: {maxDistance}"
 
-    let solve inp part =
-        match part with
-        | 1 -> partOne inp
-        | 2 -> partTwo inp
-        | _ -> raise (Exception())
+let solve inp part =
+    match part with
+    | 1 -> partOne inp
+    | 2 -> partTwo inp
+    | _ -> raise (Exception())

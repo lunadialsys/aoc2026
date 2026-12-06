@@ -26,7 +26,7 @@ let main args =
             |> Array.tryFind (fun e ->
                 e.IsClass
                 && e.GetCustomAttribute<PuzzleAttribute>() <> null
-                && e.Name = $"Day{puzzleNo}")
+                && e.Name.EndsWith $"Day{puzzleNo}")
         with
         | Some x -> x.GetMethod("solve", BindingFlags.Public ||| BindingFlags.Static)
         | None ->
